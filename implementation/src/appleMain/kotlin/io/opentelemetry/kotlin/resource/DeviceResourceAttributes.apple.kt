@@ -5,7 +5,6 @@ import kotlinx.cinterop.alloc
 import kotlinx.cinterop.memScoped
 import kotlinx.cinterop.ptr
 import kotlinx.cinterop.toKString
-import platform.UIKit.UIDevice
 import platform.posix.getenv
 import platform.posix.uname
 import platform.posix.utsname
@@ -13,11 +12,11 @@ import platform.posix.utsname
 internal actual fun detectDeviceResourceAttributes(): DeviceResourceAttributes = DeviceResourceAttributes(
     manufacturer = "Apple",
     modelIdentifier = detectAppleDeviceModelIdentifier(),
-    modelName = UIDevice.currentDevice.model.takeIf(String::isNotBlank),
+    modelName = appleDeviceModelName()?.takeIf(String::isNotBlank),
 )
 
 private fun detectAppleDeviceModelIdentifier(): String? =
-    getSimulatorModelIdentifier() ?: getMachineModelIdentifier()
+    getSimulatorModelIdentifier() ?: appleDeviceModelIdentifier()
 
 @OptIn(ExperimentalForeignApi::class)
 private fun getSimulatorModelIdentifier(): String? =
@@ -25,8 +24,9 @@ private fun getSimulatorModelIdentifier(): String? =
         ?.toKString()
         ?.takeIf(String::isNotBlank)
 
+/** The machine's hardware name from uname, such as `iPhone15,2` on iOS and tvOS. */
 @OptIn(ExperimentalForeignApi::class)
-private fun getMachineModelIdentifier(): String? =
+internal fun unameMachine(): String? =
     memScoped {
         val systemInfo = alloc<utsname>()
         if (uname(systemInfo.ptr) != 0) {

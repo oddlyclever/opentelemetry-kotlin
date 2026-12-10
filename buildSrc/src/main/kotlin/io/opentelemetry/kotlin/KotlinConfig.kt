@@ -87,6 +87,7 @@ private fun KotlinMultiplatformExtension.configureNonJvmTargets() {
     iosSimulatorArm64()
     tvosArm64()
     tvosSimulatorArm64()
+    macosArm64()
 
     linuxX64()
     linuxArm64()

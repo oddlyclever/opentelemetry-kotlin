@@ -11,7 +11,7 @@ import org.jetbrains.kotlin.konan.target.KonanTarget
 
 /**
  * Compiles, links, and runs Apple tests only where they can actually run (i.e. iOS Simulator, macOS
- * host, tvOS simulator when opted in via `io.opentelemetry.kotlin.enableTvosTests`).
+ * on an Apple silicon Mac, tvOS simulator when opted in via `io.opentelemetry.kotlin.enableTvosTests`).
  */
 fun Project.configureAppleTests(kotlin: KotlinMultiplatformExtension) {
     val tvosTestsEnabled = findProperty("io.opentelemetry.kotlin.enableTvosTests")?.toString()?.toBoolean() ?: false
@@ -22,6 +22,7 @@ fun Project.configureAppleTests(kotlin: KotlinMultiplatformExtension) {
         }
         val runnable = HostManager.hostIsMac && when (konanTarget) {
             KonanTarget.IOS_SIMULATOR_ARM64 -> true
+            KonanTarget.MACOS_ARM64 -> HostManager.host == KonanTarget.MACOS_ARM64
             KonanTarget.TVOS_SIMULATOR_ARM64 -> tvosTestsEnabled
             else -> false
         }
