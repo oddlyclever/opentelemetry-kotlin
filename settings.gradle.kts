@@ -6,6 +6,11 @@ pluginManagement {
     }
 }
 
+// Fetches the JDK 11 toolchain the JVM code compiles with where the machine has none.
+plugins {
+    id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
+}
+
 dependencyResolutionManagement {
     repositories {
         google()
