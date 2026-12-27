@@ -14,7 +14,8 @@ import io.opentelemetry.kotlin.error.SdkErrorSeverity
 
 /**
  * Maps a declarative config file onto the behavior it supplies, as one layer. A file of a newer minor
- * `file_format` than the SDK supports is used, with a warning to [sdkErrorHandler].
+ * `file_format` than the SDK supports is used, with a warning to [sdkErrorHandler]. Components the SDK cannot
+ * build from a config file, such as the OTLP gRPC exporter, are dropped and reported to [sdkErrorHandler].
  */
 @OptIn(ExperimentalApi::class)
 fun OpenTelemetryConfiguration.toBehavior(
@@ -24,9 +25,10 @@ fun OpenTelemetryConfiguration.toBehavior(
     disabled = disabled,
     logLevel = logLevel?.toSeverityLevel(),
     distribution = distribution,
-    attributeLimits = attributeLimits?.toBehavior(),
+    attributeLimits = attributeLimits?.toBehavior(sdkErrorHandler),
     resource = resource?.toBehavior(sdkErrorHandler),
-    loggerProvider = loggerProvider?.toBehavior(),
+    propagator = propagator?.toBehavior(sdkErrorHandler),
+    loggerProvider = loggerProvider?.toBehavior(sdkErrorHandler),
     tracerProvider = tracerProvider?.toBehavior(sdkErrorHandler),
 ).also { behavior ->
     OpenTelemetryBehavior.newerFileFormatWarning(behavior.fileFormat)?.let { message ->

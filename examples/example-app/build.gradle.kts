@@ -1,3 +1,4 @@
+import io.opentelemetry.kotlin.useSettingsJsToolchainRepositories
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType
 import org.jetbrains.kotlin.gradle.plugin.mpp.NativeBuildType
@@ -8,6 +9,8 @@ plugins {
     alias(libs.plugins.compose.compiler)
     id("com.android.kotlin.multiplatform.library")
 }
+
+useSettingsJsToolchainRepositories()
 
 kotlin {
     jvmToolchain(11)
@@ -29,6 +32,13 @@ kotlin {
 
     // avoid building the slow release variants
     iosSimulatorArm64().binaries.framework(listOf(NativeBuildType.DEBUG)) {
+        baseName = "SharedExampleApp"
+    }
+
+    tvosArm64()
+
+    // Compose Multiplatform doesn't support tvOS, so the tvOS app uses a SwiftUI UI instead
+    tvosSimulatorArm64().binaries.framework(listOf(NativeBuildType.DEBUG)) {
         baseName = "SharedExampleApp"
     }
 
@@ -81,8 +91,15 @@ kotlin {
             dependsOn(composeMain)
         }
 
-        // The macOS app is console-only, but the Compose compiler plugin applies to every native
-        // target (see composeCompiler below), and it fails without the runtime on the classpath.
+        tvosMain {
+            dependencies {
+                // tvOS has no Compose UI, but the Compose compiler plugin runs on every native
+                // compilation and fails unless the runtime is on the classpath.
+                implementation(libs.compose.runtime)
+            }
+        }
+
+        // The macOS app is console-only, and needs the Compose runtime for the same reason as tvOS.
         macosMain {
             dependencies {
                 implementation(libs.compose.runtime)
@@ -151,4 +168,9 @@ tasks.register("runAndroidExampleApp") {
 tasks.register<Exec>("runIosExampleApp") {
     workingDir = file(".")
     commandLine("sh", "-c", "./run-ios.sh")
+}
+
+tasks.register<Exec>("runTvosExampleApp") {
+    workingDir = file(".")
+    commandLine("sh", "-c", "./run-tvos.sh")
 }
