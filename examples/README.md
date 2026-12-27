@@ -2,11 +2,11 @@
 
 Example apps that demonstrate how to use opentelemetry-kotlin on different platforms.
 
-| Directory                                              | What it is                                                                             |
-|--------------------------------------------------------|----------------------------------------------------------------------------------------|
-| [`example-app`](example-app/README.md)                 | Kotlin Multiplatform app (desktop, console, Node.js and iOS) that emits spans and logs |
-| [`example-app-android`](example-app-android/README.md) | Android launcher for `example-app`'s shared UI                                         |
-| [`local-collector`](local-collector/README.md)         | Desktop OTLP/HTTP receiver for viewing the telemetry the examples send                 |
+| Directory                                              | What it is                                                                                    |
+|--------------------------------------------------------|-----------------------------------------------------------------------------------------------|
+| [`example-app`](example-app/README.md)                 | Kotlin Multiplatform app (desktop, console, Node.js, iOS and macOS) that emits spans and logs |
+| [`example-app-android`](example-app-android/README.md) | Android launcher for `example-app`'s shared UI                                                |
+| [`local-collector`](local-collector/README.md)         | Desktop OTLP/HTTP receiver for viewing the telemetry the examples send                        |
 
 ## Seeing the data
 

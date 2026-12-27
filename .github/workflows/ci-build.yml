@@ -58,8 +58,10 @@ jobs:
           fail_ci_if_error: false
           files: build/reports/kover/report.xml
 
-  # Runs on macOS because simulator tests need a macOS host. tvOS runs the same appleMain code as
-  # iOS, so only the iOS simulator tests run; tvOS klibs are still compiled by integration-test.
+  # Runs on macOS because simulator and macOS tests need a macOS host. tvOS runs the same appleMain
+  # code as iOS, so only the iOS simulator tests run; tvOS klibs are still compiled by
+  # integration-test. macOS tests run here too: macos-latest is Apple silicon, so macosArm64 runs
+  # natively.
   apple-simulator-test:
     runs-on: macos-latest
     timeout-minutes: 60
@@ -85,9 +87,9 @@ jobs:
       # macOS runners have 3 CPUs and ~7 GB of RAM, less than the 8 GB heaps gradle.properties sets
       # for the Gradle and Kotlin daemons. Shrink the Gradle daemon, compile Kotlin/JVM inside it
       # rather than in a second daemon, and run Kotlin/Native in separate processes.
-      - name: iOS simulator tests
+      - name: iOS simulator and macOS tests
         run: |
-          ./gradlew iosSimulatorArm64Test --warn \
+          ./gradlew iosSimulatorArm64Test macosArm64Test --warn \
             -Dorg.gradle.jvmargs="-Xmx3g -XX:+UseParallelGC -XX:MaxMetaspaceSize=2g -Dfile.encoding=UTF-8" \
             -Pkotlin.compiler.execution.strategy=in-process \
             -Pkotlin.native.disableCompilerDaemon=true

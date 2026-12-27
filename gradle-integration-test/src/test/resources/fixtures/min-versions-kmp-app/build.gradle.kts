@@ -30,6 +30,7 @@ kotlin {
     iosSimulatorArm64()
     tvosArm64()
     tvosSimulatorArm64()
+    macosArm64()
 
     sourceSets {
         val commonMain by getting {

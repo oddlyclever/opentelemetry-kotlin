@@ -32,6 +32,11 @@ kotlin {
         baseName = "SharedExampleApp"
     }
 
+    // console app; avoid building the slow release variant
+    macosArm64().binaries.executable(listOf(NativeBuildType.DEBUG)) {
+        entryPoint = "io.opentelemetry.example.app.main"
+    }
+
     applyDefaultHierarchyTemplate()
 
     sourceSets {
@@ -74,6 +79,14 @@ kotlin {
         getByName("iosSimulatorArm64Main")
         iosMain {
             dependsOn(composeMain)
+        }
+
+        // The macOS app is console-only, but the Compose compiler plugin applies to every native
+        // target (see composeCompiler below), and it fails without the runtime on the classpath.
+        macosMain {
+            dependencies {
+                implementation(libs.compose.runtime)
+            }
         }
 
         getByName("jsMain")
@@ -122,6 +135,10 @@ tasks.register("runJvmExampleApp") {
 
 tasks.register("runNodeExampleApp") {
     dependsOn("jsNodeDevelopmentRun")
+}
+
+tasks.register("runMacosExampleApp") {
+    dependsOn("runDebugExecutableMacosArm64")
 }
 
 tasks.register("runAndroidExampleApp") {

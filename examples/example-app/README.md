@@ -13,7 +13,7 @@ any of the targets below:
 ```
 
 The UI apps (desktop, Android and iOS) batch telemetry and flush it when the app goes to the
-background. The console and Node.js apps flush before they exit.
+background. The console apps (JVM and macOS) and the Node.js app flush before they exit.
 
 ## Configuring the example app
 
@@ -66,6 +66,14 @@ Install the Android app on an emulator, then launch it manually. See
 
 ```sh
 ./gradlew :examples:example-app:runAndroidExampleApp
+```
+
+### macOS (console)
+
+Runs on an Apple silicon Mac:
+
+```sh
+./gradlew :examples:example-app:runMacosExampleApp
 ```
 
 ### JS (Node.js)
